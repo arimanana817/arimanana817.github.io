@@ -1,0 +1,980 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Connexion - Système d'authentification</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/solid.min.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/brands.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        :root {
+            --primary-color: #4154f1;
+            --secondary-color: #717ff5;
+            --dark-color: #012970;
+            --light-color: #f6f9ff;
+            --success-color: #2eca6a;
+            --warning-color: #ff771d;
+            --danger-color: #ed3c0d;
+            --gray-color: #444444;
+            --light-gray: #ebeef4;
+        }
+
+        body {
+            background: var(--light-color);
+            color: var(--gray-color);
+            min-height: 100vh;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        .auth-container {
+            width: 100%;
+            max-width: 1000px;
+            max-height: 90vh;
+            display: flex;
+            box-shadow: 0 0 30px rgba(1, 41, 112, 0.15);
+            border-radius: 15px;
+            overflow: hidden;
+            background: white;
+            position: relative;
+        }
+
+        .auth-illustration {
+            flex: 1;
+            background: linear-gradient(135deg, var(--primary-color), var(--secondary-color));
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            padding: 40px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .auth-illustration::before {
+            content: '';
+            position: absolute;
+            width: 300px;
+            height: 300px;
+            background: rgba(255, 255, 255, 0.1);
+            border-radius: 50%;
+            animation: pulse 8s infinite alternate;
+        }
+
+        .auth-illustration::after {
+            content: '';
+            position: absolute;
+            width: 200px;
+            height: 200px;
+            background: rgba(255, 255, 255, 0.15);
+            border-radius: 50%;
+            bottom: -50px;
+            left: -50px;
+            animation: pulse 6s infinite alternate-reverse;
+        }
+
+        .earth-animation {
+            width: 200px;
+            height: 200px;
+            border-radius: 50%;
+            background: linear-gradient(135deg, #4154f1, #717ff5);
+            background-size: cover;
+            box-shadow: 0 0 30px rgba(65, 84, 241, 0.3), inset 0 0 30px rgba(0, 0, 0, 0.2);
+            animation: pulse 3s ease-in-out infinite;
+            margin-bottom: 30px;
+            position: relative;
+            z-index: 1;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .earth-animation::after {
+            content: 'ISP';
+            font-size: 2rem;
+            font-weight: 800;
+            color: white;
+            text-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .illustration-content {
+            text-align: center;
+            z-index: 1;
+            position: relative;
+        }
+
+        .illustration-content h2 {
+            font-size: 28px;
+            margin-bottom: 15px;
+            font-weight: 700;
+        }
+
+        .illustration-content p {
+            font-size: 16px;
+            line-height: 1.6;
+        }
+
+        .auth-form-container {
+            flex: 1;
+            padding: 40px;
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow-y: auto;
+            max-height: 90vh;
+        }
+
+        .form-header {
+            text-align: center;
+            margin-bottom: 30px;
+        }
+
+        .form-header h1 {
+            color: var(--dark-color);
+            font-size: 28px;
+            margin-bottom: 10px;
+        }
+
+        .form-header p {
+            color: var(--gray-color);
+            font-size: 16px;
+        }
+
+        .auth-form {
+            width: 100%;
+        }
+
+        .form-group {
+            margin-bottom: 20px;
+            position: relative;
+        }
+
+        .form-group label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 500;
+            color: var(--dark-color);
+        }
+
+        .form-control {
+            width: 100%;
+            padding: 12px 15px;
+            border: 1px solid var(--light-gray);
+            border-radius: 8px;
+            font-size: 16px;
+            transition: all 0.3s;
+        }
+
+        .form-control:focus {
+            outline: none;
+            border-color: var(--primary-color);
+            box-shadow: 0 0 0 3px rgba(65, 84, 241, 0.2);
+        }
+
+        .password-toggle {
+            position: absolute;
+            right: 15px;
+            top: 42px;
+            cursor: pointer;
+            color: var(--gray-color);
+        }
+
+        .btn {
+            display: block;
+            width: 100%;
+            padding: 12px;
+            background: var(--primary-color);
+            color: white;
+            border: none;
+            border-radius: 8px;
+            font-size: 16px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn:hover {
+            background: var(--secondary-color);
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(65, 84, 241, 0.3);
+        }
+
+        .form-footer {
+            text-align: center;
+            margin-top: 20px;
+        }
+
+        .form-footer a {
+            color: var(--primary-color);
+            text-decoration: none;
+            transition: all 0.3s;
+        }
+
+        .form-footer a:hover {
+            color: var(--secondary-color);
+            text-decoration: underline;
+        }
+
+        .switch-form {
+            margin-top: 30px;
+            text-align: center;
+            padding: 10px 0;
+        }
+
+        .switch-form p {
+            margin-bottom: 10px;
+        }
+
+        .switch-btn {
+            background: transparent;
+            color: var(--primary-color);
+            border: 1px solid var(--primary-color);
+        }
+
+        .switch-btn:hover {
+            background: rgba(65, 84, 241, 0.1);
+            transform: translateY(-2px);
+        }
+
+        /* Correction pour la visibilité des formulaires */
+        .form-slider {
+            position: relative;
+            width: 100%;
+            height: 100%;
+        }
+
+        .form-page {
+            transition: all 0.8s ease;
+            position: absolute;
+            width: 100%;
+            top: 0;
+            left: 0;
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+        }
+
+        .form-page.hidden {
+            opacity: 0;
+            visibility: hidden;
+            transform: translateX(-100%);
+            pointer-events: none;
+        }
+
+        .form-page.active {
+            opacity: 1;
+            visibility: visible;
+            transform: translateX(0);
+            pointer-events: all;
+        }
+
+        /* Bouton de retour */
+        .back-button {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: var(--light-gray);
+            border: none;
+            border-radius: 50%;
+            width: 40px;
+            height: 40px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            z-index: 10;
+        }
+
+        .back-button:hover {
+            background: var(--primary-color);
+            color: white;
+        }
+
+        /* Animations */
+        @keyframes rotate {
+            from {
+                background-position: 0 center;
+            }
+            to {
+                background-position: 400px center;
+            }
+        }
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0); }
+            50% { transform: translateY(-15px); }
+        }
+
+        @keyframes pulse {
+            0% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+            50% {
+                transform: scale(1.1);
+                opacity: 0.7;
+            }
+            100% {
+                transform: scale(1);
+                opacity: 0.5;
+            }
+        }
+
+        /* Toast notifications */
+        .toast-container {
+            position: fixed;
+            top: 20px;
+            right: 20px;
+            z-index: 9999;
+        }
+
+        .toast {
+            padding: 15px 20px;
+            margin-bottom: 10px;
+            border-radius: 8px;
+            color: white;
+            display: flex;
+            align-items: center;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.15);
+            transform: translateX(100%);
+            opacity: 0;
+            transition: transform 0.5s ease, opacity 0.5s ease;
+        }
+
+        .toast.show {
+            transform: translateX(0);
+            opacity: 1;
+        }
+
+        .toast.success {
+            background: var(--success-color);
+        }
+
+        .toast.error {
+            background: var(--danger-color);
+        }
+
+        .toast i {
+            margin-right: 10px;
+            font-size: 20px;
+        }
+
+        /* Barre de défilement personnalisée */
+        .auth-form-container::-webkit-scrollbar {
+            width: 8px;
+        }
+
+        .auth-form-container::-webkit-scrollbar-track {
+            background: #f1f1f1;
+            border-radius: 10px;
+        }
+
+        .auth-form-container::-webkit-scrollbar-thumb {
+            background: var(--primary-color);
+            border-radius: 10px;
+        }
+
+        .auth-form-container::-webkit-scrollbar-thumb:hover {
+            background: var(--secondary-color);
+        }
+
+        /* Responsive */
+        @media (max-width: 768px) {
+            .auth-container {
+                flex-direction: column;
+                max-width: 500px;
+                max-height: 95vh;
+            }
+
+            .auth-illustration {
+                padding: 30px;
+                min-height: 200px;
+            }
+
+            .earth-animation {
+                width: 120px;
+                height: 120px;
+            }
+
+            .illustration-content h2 {
+                font-size: 22px;
+            }
+
+            .auth-form-container {
+                padding: 30px 20px;
+                max-height: 70vh;
+            }
+
+            .back-button {
+                top: 10px;
+                left: 10px;
+            }
+        }
+    </style>
+</head>
+<body>
+    <div class="auth-container">
+        <div class="auth-illustration">
+            <div class="earth-animation"></div>
+            <div class="illustration-content">
+                <h2>Bienvenue</h2>
+                <p>Connectez-vous pour accéder à votre tableau de bord personnel.</p>
+            </div>
+        </div>
+        
+        <div class="auth-form-container">
+            <button class="back-button hidden" id="backButton">
+                <i class="fas fa-arrow-left"></i>
+            </button>
+            
+            <div class="form-slider">
+                <!-- Formulaire de connexion -->
+                <div class="form-page active" id="login-form">
+                    <div class="form-header">
+                        <h1>Content de vous revoir</h1>
+                        <p>Connectez-vous pour accéder à votre compte</p>
+                    </div>
+                    
+                    <form class="auth-form" id="loginForm">
+                        <div class="form-group">
+                            <label for="username">Nom d'utilisateur</label>
+                            <input type="text" class="form-control" id="username" placeholder="Entrez votre nom d'utilisateur" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="password">Mot de passe</label>
+                            <input type="password" class="form-control" id="password" placeholder="Entrez votre mot de passe" required>
+                            <span class="password-toggle" id="passwordToggle">
+                                <i class="fas fa-eye"></i>
+                            </span>
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="submit" class="btn" id="loginBtn">Se connecter</button>
+                        </div>
+                        
+                        <div class="form-footer">
+                            <a href="#" id="forgotPassword">Mot de passe oublié ?</a>
+                        </div>
+                    </form>
+                    
+                    <div class="switch-form">
+                        <p>Vous n'avez pas de compte ?</p>
+                        <button class="btn switch-btn" id="showRegister">Créer un compte</button>
+                    </div>
+                </div>
+                
+                <!-- Formulaire d'inscription -->
+                <div class="form-page hidden" id="register-form">
+                    <div class="form-header">
+                        <h1>Créer un compte</h1>
+                        <p>Rejoignez-nous et découvrez un monde de possibilités</p>
+                    </div>
+                    
+                    <form class="auth-form" id="registerForm">
+                        <div class="form-group">
+                            <label for="fullname">Nom complet</label>
+                            <input type="text" class="form-control" id="fullname" placeholder="Entrez votre nom complet" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="newUsername">Nom d'utilisateur</label>
+                            <input type="text" class="form-control" id="newUsername" placeholder="Choisissez un nom d'utilisateur" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="email">Adresse email</label>
+                            <input type="email" class="form-control" id="email" placeholder="Entrez votre adresse email" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="position">Poste</label>
+                            <select class="form-control" id="position" required>
+                                <option value="">Sélectionnez votre poste</option>
+                                <option value="developer">Développeur</option>
+                                <option value="designer">Designer</option>
+                                <option value="manager">Manager</option>
+                                <option value="analyst">Analyste</option>
+                                <option value="other">Autre</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="birthdate">Date de naissance</label>
+                            <input type="date" class="form-control" id="birthdate" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="phone">Numéro de téléphone</label>
+                            <input type="tel" class="form-control" id="phone" placeholder="Entrez votre numéro de téléphone" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="profilePicture">Photo de profil</label>
+                            <input type="file" class="form-control" id="profilePicture" accept="image/*">
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="newPassword">Mot de passe</label>
+                            <input type="password" class="form-control" id="newPassword" placeholder="Créez un mot de passe" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label for="confirmPassword">Confirmer le mot de passe</label>
+                            <input type="password" class="form-control" id="confirmPassword" placeholder="Confirmez votre mot de passe" required>
+                        </div>
+                        
+                        <div class="form-group">
+                            <button type="submit" class="btn" id="registerBtn">Créer un compte</button>
+                        </div>
+                    </form>
+                    
+                    <div class="switch-form">
+                        <p>Vous avez déjà un compte ?</p>
+                        <button class="btn switch-btn" id="showLogin">Se connecter</button>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <div class="toast-container" id="toastContainer"></div>
+
+    <script>
+document.addEventListener('DOMContentLoaded', function() {
+    // Éléments du DOM
+    const loginForm = document.getElementById('login-form');
+    const registerForm = document.getElementById('register-form');
+    const showRegisterBtn = document.getElementById('showRegister');
+    const showLoginBtn = document.getElementById('showLogin');
+    const backButton = document.getElementById('backButton');
+    const passwordToggle = document.getElementById('passwordToggle');
+    const passwordInput = document.getElementById('password');
+    const loginBtn = document.getElementById('loginBtn');
+    const registerBtn = document.getElementById('registerBtn');
+    const toastContainer = document.getElementById('toastContainer');
+    const authFormContainer = document.querySelector('.auth-form-container');
+    const forgotPasswordLink = document.getElementById('forgotPassword');
+
+    // URLs des APIs
+    const API_URLS = {
+        login: 'controllers/login.php',
+        register: 'controllers/register.php',
+        forgotPassword: 'controllers/forgot_password.php',
+        checkSession: 'controllers/check_session.php'
+    };
+
+    // Vérifier si l'utilisateur est déjà connecté
+    checkLoginStatus();
+
+    // Basculer vers le formulaire d'inscription
+    if (showRegisterBtn) {
+        showRegisterBtn.addEventListener('click', function() {
+            switchToRegisterForm();
+        });
+    }
+
+    // Basculer vers le formulaire de connexion
+    if (showLoginBtn) {
+        showLoginBtn.addEventListener('click', function() {
+            switchToLoginForm();
+        });
+    }
+
+    // Bouton de retour
+    if (backButton) {
+        backButton.addEventListener('click', function() {
+            switchToLoginForm();
+        });
+    }
+
+    // Afficher/masquer le mot de passe
+    if (passwordToggle && passwordInput) {
+        passwordToggle.addEventListener('click', function() {
+            togglePasswordVisibility(passwordInput, passwordToggle);
+        });
+    }
+
+    // Soumission du formulaire de connexion
+    if (loginForm) {
+        loginForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleLogin();
+        });
+    }
+
+    // Soumission du formulaire d'inscription
+    if (registerForm) {
+        registerForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            handleRegistration();
+        });
+    }
+
+    // Mot de passe oublié
+    if (forgotPasswordLink) {
+        forgotPasswordLink.addEventListener('click', function(e) {
+            e.preventDefault();
+            handleForgotPassword();
+        });
+    }
+
+    // Fonction pour basculer vers le formulaire d'inscription
+    function switchToRegisterForm() {
+        if (loginForm && registerForm) {
+            loginForm.classList.remove('active');
+            loginForm.classList.add('hidden');
+            
+            registerForm.classList.remove('hidden');
+            registerForm.classList.add('active');
+            
+            // Afficher le bouton de retour
+            if (backButton) backButton.classList.remove('hidden');
+            
+            // Scroll vers le haut
+            if (authFormContainer) authFormContainer.scrollTo(0, 0);
+        }
+    }
+
+    // Fonction pour basculer vers le formulaire de connexion
+    function switchToLoginForm() {
+        if (loginForm && registerForm) {
+            registerForm.classList.remove('active');
+            registerForm.classList.add('hidden');
+            
+            loginForm.classList.remove('hidden');
+            loginForm.classList.add('active');
+            
+            // Cacher le bouton de retour
+            if (backButton) backButton.classList.add('hidden');
+            
+            // Scroll vers le haut
+            if (authFormContainer) authFormContainer.scrollTo(0, 0);
+        }
+    }
+
+    // Fonction pour afficher/masquer le mot de passe
+    function togglePasswordVisibility(inputElement, toggleElement) {
+        if (inputElement.type === 'password') {
+            inputElement.type = 'text';
+            toggleElement.innerHTML = '<i class="fas fa-eye-slash"></i>';
+        } else {
+            inputElement.type = 'password';
+            toggleElement.innerHTML = '<i class="fas fa-eye"></i>';
+        }
+    }
+
+    // Fonction pour vérifier le statut de connexion
+    function checkLoginStatus() {
+        fetch(API_URLS.checkSession)
+            .then(response => response.json())
+            .then(data => {
+                if (data.logged_in) {
+                    // Rediriger vers le tableau de bord si déjà connecté
+                    window.location.href = 'index';
+                }
+            })
+            .catch(error => {
+                console.error('Erreur de vérification de session:', error);
+            });
+    }
+
+    // Fonction pour gérer la connexion
+    function handleLogin() {
+        const username = document.getElementById('username').value;
+        const password = document.getElementById('password').value;
+        
+        // Validation basique
+        if (!username || !password) {
+            showToast('Veuillez remplir tous les champs', 'error');
+            return;
+        }
+        
+        // Changer le texte du bouton
+        if (loginBtn) {
+            loginBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Connexion...';
+            loginBtn.disabled = true;
+        }
+        
+        // Préparer les données
+        const formData = new FormData();
+        formData.append('username', username);
+        formData.append('password', password);
+        
+        // Envoyer la requête
+        fetch('controllers/login.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Erreur réseau');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showToast(data.message, 'success');
+                
+                // Redirection après connexion réussie
+                setTimeout(() => {
+                    window.location.href = 'index';
+                }, 1500);
+            } else {
+                showToast(data.message, 'error');
+                resetLoginButton();
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            showToast('Erreur de connexion au serveur', 'error');
+            resetLoginButton();
+        });
+    }
+
+    // Fonction pour réinitialiser le bouton de connexion
+    function resetLoginButton() {
+        if (loginBtn) {
+            loginBtn.innerHTML = 'Se connecter';
+            loginBtn.disabled = false;
+        }
+    }
+
+    // Fonction pour gérer l'inscription
+    function handleRegistration() {
+        const fullname = document.getElementById('fullname').value;
+        const username = document.getElementById('newUsername').value;
+        const email = document.getElementById('email').value;
+        const position = document.getElementById('position').value;
+        const birthdate = document.getElementById('birthdate').value;
+        const phone = document.getElementById('phone').value;
+        const password = document.getElementById('newPassword').value;
+        const confirmPassword = document.getElementById('confirmPassword').value;
+        const profilePicture = document.getElementById('profilePicture').files[0];
+        
+        // Validation
+        if (!fullname || !username || !email || !position || !birthdate || !phone || !password || !confirmPassword) {
+            showToast('Veuillez remplir tous les champs obligatoires', 'error');
+            return;
+        }
+        
+        if (password !== confirmPassword) {
+            showToast('Les mots de passe ne correspondent pas', 'error');
+            return;
+        }
+        
+        if (password.length < 6) {
+            showToast('Le mot de passe doit contenir au moins 6 caractères', 'error');
+            return;
+        }
+        
+        if (!validateEmail(email)) {
+            showToast('Format d\'email invalide', 'error');
+            return;
+        }
+        
+        // Changer le texte du bouton
+        if (registerBtn) {
+            registerBtn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Création...';
+            registerBtn.disabled = true;
+        }
+        
+        // Préparer les données
+        const formData = new FormData();
+        formData.append('fullname', fullname);
+        formData.append('username', username);
+        formData.append('email', email);
+        formData.append('position', position);
+        formData.append('birthdate', birthdate);
+        formData.append('phone', phone);
+        formData.append('password', password);
+        formData.append('confirmPassword', confirmPassword);
+        
+        if (profilePicture) {
+            formData.append('profilePicture', profilePicture);
+        }
+        
+        // Envoyer la requête
+        fetch('controllers/register.php', {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Erreur réseau');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showToast(data.message, 'success');
+                
+                // Redirection après inscription réussie
+                setTimeout(() => {
+                    window.location.href = 'index';
+                }, 1500);
+            } else {
+                showToast(data.message, 'error');
+                resetRegisterButton();
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            showToast('Erreur de connexion au serveur', 'error');
+            resetRegisterButton();
+        });
+    }
+
+    // Fonction pour réinitialiser le bouton d'inscription
+    function resetRegisterButton() {
+        if (registerBtn) {
+            registerBtn.innerHTML = 'Créer un compte';
+            registerBtn.disabled = false;
+        }
+    }
+
+    // Fonction pour gérer le mot de passe oublié
+    function handleForgotPassword() {
+        const username = document.getElementById('username')?.value;
+        const email = document.getElementById('email')?.value;
+        
+        let identifier = username || email;
+        
+        // Demander l'email si aucun identifiant n'est disponible
+        if (!identifier) {
+            identifier = prompt('Veuillez entrer votre nom d\'utilisateur ou adresse email:');
+            if (!identifier) return;
+        }
+        
+        showToast('Envoi de la demande de réinitialisation...', 'success');
+        
+        // Préparer les données
+        const formData = new FormData();
+        formData.append('identifier', identifier);
+        
+        // Envoyer la requête
+        fetch(API_URLS.forgotPassword, {
+            method: 'POST',
+            body: formData
+        })
+        .then(response => {
+            if (!response.ok) {
+                throw new Error('Erreur réseau');
+            }
+            return response.json();
+        })
+        .then(data => {
+            if (data.success) {
+                showToast(data.message, 'success');
+            } else {
+                showToast(data.message, 'error');
+            }
+        })
+        .catch(error => {
+            console.error('Erreur:', error);
+            showToast('Erreur de connexion au serveur', 'error');
+        });
+    }
+
+    // Fonction pour afficher les notifications toast
+    function showToast(message, type) {
+        const toast = document.createElement('div');
+        toast.className = `toast ${type}`;
+        
+        const icon = type === 'success' ? 'fa-check-circle' : 'fa-exclamation-circle';
+        
+        toast.innerHTML = `
+            <i class="fas ${icon}"></i>
+            <span>${message}</span>
+        `;
+        
+        if (toastContainer) {
+            toastContainer.appendChild(toast);
+            
+            // Afficher le toast
+            setTimeout(() => {
+                toast.classList.add('show');
+            }, 100);
+            
+            // Cacher et supprimer le toast après 3 secondes
+            setTimeout(() => {
+                toast.classList.remove('show');
+                setTimeout(() => {
+                    if (toastContainer.contains(toast)) {
+                        toastContainer.removeChild(toast);
+                    }
+                }, 500);
+            }, 3000);
+        }
+    }
+
+    // Fonction pour valider un email
+    function validateEmail(email) {
+        const re = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+        return re.test(email);
+    }
+
+    // Fonction pour valider un numéro de téléphone
+    function validatePhone(phone) {
+        const re = /^[+]?[(]?[0-9]{1,4}[)]?[-\s./0-9]*$/;
+        return re.test(phone);
+    }
+
+    // Initialiser la validation en temps réel
+    function setupRealTimeValidation() {
+        // Validation de l'email
+        const emailField = document.getElementById('email');
+        if (emailField) {
+            emailField.addEventListener('blur', function() {
+                const email = this.value;
+                if (email && !validateEmail(email)) {
+                    showToast('Format d\'email invalide', 'error');
+                }
+            });
+        }
+        
+        // Validation de la confirmation de mot de passe
+        const passwordField = document.getElementById('newPassword');
+        const confirmPasswordField = document.getElementById('confirmPassword');
+        
+        if (passwordField && confirmPasswordField) {
+            confirmPasswordField.addEventListener('input', function() {
+                if (passwordField.value !== this.value) {
+                    this.style.borderColor = 'var(--danger-color)';
+                } else {
+                    this.style.borderColor = 'var(--light-gray)';
+                }
+            });
+        }
+        
+        // Validation du numéro de téléphone
+        const phoneField = document.getElementById('phone');
+        if (phoneField) {
+            phoneField.addEventListener('blur', function() {
+                const phone = this.value;
+                if (phone && !validatePhone(phone)) {
+                    showToast('Format de numéro de téléphone invalide', 'error');
+                }
+            });
+        }
+    }
+
+    // Initialiser la validation en temps réel
+    setupRealTimeValidation();
+});
+</script>
+
+</body>
+</html>

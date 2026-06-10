@@ -1,0 +1,11 @@
+HTTP/1.1 200 OK
+Host: localhost:8080
+Date: Tue, 09 Jun 2026 05:39:25 GMT
+Connection: close
+X-Powered-By: PHP/8.5.5
+Set-Cookie: PHPSESSID=25e8e13f32bcb786d24d9cdd23fb7f59; path=/
+Expires: Thu, 19 Nov 1981 08:52:00 GMT
+Cache-Control: no-store, no-cache, must-revalidate
+Pragma: no-cache
+Content-type: text/html; charset=UTF-8
+
